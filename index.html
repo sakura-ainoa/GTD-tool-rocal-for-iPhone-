@@ -51,7 +51,6 @@
         .mode-btn.active[data-mode="home"] { background: var(--accent-home); }
         .mode-btn.active[data-mode="shop"] { background: var(--accent-shop); }
 
-        /* Input Section */
         .input-section { background: var(--card-bg); padding: 16px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; border: 1px solid #f1f5f9; }
         .input-group { display: flex; flex-direction: column; gap: 10px; }
         
@@ -65,12 +64,9 @@
         .add-btn { background: var(--primary-color); color: white; border: none; padding: 14px; font-weight: bold; cursor: pointer; margin-top: 5px; width: 100%; }
         .update-mode-btn { background: var(--doing-color) !important; }
 
-        /* Search Bar */
         .search-container { margin-bottom: 15px; }
-        #search-input { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 12px; outline: none; transition: border-color 0.2s; }
-        #search-input:focus { border-color: var(--primary-color); }
+        #search-input { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 12px; outline: none; }
 
-        /* Task Items */
         .task-list { list-style: none; padding: 0; }
         .task-item { background: var(--card-bg); margin-bottom: 12px; padding: 14px; border-radius: 14px; display: flex; flex-direction: column; gap: 10px; border-left: 6px solid #e2e8f0; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
         .task-item.work { border-left-color: var(--accent-work); }
@@ -81,7 +77,6 @@
         .task-main { display: flex; justify-content: space-between; align-items: flex-start; }
         .task-title { font-weight: 600; font-size: 1rem; color: #1e293b; word-break: break-all; }
         .hashtag { color: var(--accent-work); font-weight: bold; cursor: pointer; text-decoration: none; margin-right: 4px; }
-        .hashtag:hover { text-decoration: underline; }
 
         .task-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.75rem; color: #64748b; }
         .status-badge { padding: 2px 8px; border-radius: 8px; font-weight: bold; color: white; }
@@ -89,13 +84,16 @@
         .status-doing { background: var(--doing-color); }
         .status-waiting { background: var(--wait-color); }
 
-        .task-actions { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid #f1f5f9; }
-        .action-btns { display: flex; gap: 12px; }
-        .edit-btn { color: var(--primary-color); background: none; border: none; font-size: 0.8rem; font-weight: bold; padding: 0; cursor: pointer; }
-        .delete-btn { color: var(--danger-color); background: none; border: none; font-size: 0.8rem; font-weight: bold; padding: 0; cursor: pointer; }
-        .status-select { padding: 4px 8px; font-size: 0.75rem; border-radius: 6px; background: #f8fafc; }
+        /* アクションバーの改善 */
+        .task-actions { display: flex; gap: 10px; align-items: center; padding-top: 10px; border-top: 1px solid #f1f5f9; }
+        
+        .action-btns { flex: 1; display: flex; gap: 8px; } /* 左側を広く確保 */
+        .edit-btn { flex: 1; background: #eff6ff; color: var(--accent-work); border: 1px solid #dbeafe; padding: 10px; font-size: 0.85rem; font-weight: bold; cursor: pointer; text-align: center; }
+        .delete-btn { flex: 1; background: #fef2f2; color: var(--danger-color); border: 1px solid #fee2e2; padding: 10px; font-size: 0.85rem; font-weight: bold; cursor: pointer; text-align: center; }
+        
+        .status-select-wrap { flex: 1; } /* 右側（ステータス）を半分に */
+        .status-select { width: 100%; padding: 10px 5px; font-size: 0.8rem; border-radius: 10px; background: #f8fafc; border: 1px solid #cbd5e1; }
 
-        /* Review Section */
         #review-section { display: none; }
         .review-card { background: white; padding: 16px; border-radius: 16px; margin-bottom: 20px; border: 1px solid #f1f5f9; }
         .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
@@ -160,13 +158,12 @@
 </div>
 
 <script>
-    let tasks = JSON.parse(localStorage.getItem('gtd_v9_tasks')) || [];
-    let completedTasks = JSON.parse(localStorage.getItem('gtd_v9_completed')) || [];
+    let tasks = JSON.parse(localStorage.getItem('gtd_v10_tasks')) || [];
+    let completedTasks = JSON.parse(localStorage.getItem('gtd_v10_completed')) || [];
     let currentFilter = 'all';
     let editingId = null;
     let isSomedaySelected = false;
 
-    // 今日をセット
     function displayDate() {
         const now = new Date();
         const days = ['日', '月', '火', '水', '木', '金', '土'];
@@ -175,8 +172,8 @@
     }
 
     function save() {
-        localStorage.setItem('gtd_v9_tasks', JSON.stringify(tasks));
-        localStorage.setItem('gtd_v9_completed', JSON.stringify(completedTasks));
+        localStorage.setItem('gtd_v10_tasks', JSON.stringify(tasks));
+        localStorage.setItem('gtd_v10_completed', JSON.stringify(completedTasks));
         renderTasks();
         renderReview();
     }
@@ -299,12 +296,15 @@
                         <button class="edit-btn" onclick="editTask(${task.id})">編集</button>
                         <button class="delete-btn" onclick="deleteTask(${task.id})">削除</button>
                     </div>
-                    <select class="status-select" onchange="updateStatus(${task.id}, this.value)">
-                        <option value="未着手" ${task.status==='未着手'?'selected':''}>未着手</option>
-                        <option value="着手済み" ${task.status==='着手済み'?'selected':''}>着手済み</option>
-                        <option value="連絡待ち" ${task.status==='連絡待ち'?'selected':''}>連絡待ち</option>
-                        <option value="完了">完了</option>
-                    </select>
+                    <div class="status-select-wrap">
+                        <select class="status-select" onchange="updateStatus(${task.id}, this.value)">
+                            <option value="未着手" ${task.status==='未着手'?'selected':''}>進捗</option>
+                            <option value="未着手" ${task.status==='未着手'?'selected':''}>未着手</option>
+                            <option value="着手済み" ${task.status==='着手済み'?'selected':''}>着手済み</option>
+                            <option value="連絡待ち" ${task.status==='連絡待ち'?'selected':''}>連絡待ち</option>
+                            <option value="完了">完了</option>
+                        </select>
+                    </div>
                 </div>
             `;
             list.appendChild(li);
